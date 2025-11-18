@@ -1,0 +1,1429 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <title>Padel Davis Cup Sulmona – Gestione Torneo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-light: #f3f4f6;
+      --bg-dark: #020617;
+      --card-light: #ffffff;
+      --card-dark: #020617;
+      --border-light: #e5e7eb;
+      --border-dark: #1f2937;
+      --text-main: #111827;
+      --text-muted: #6b7280;
+      --primary: #2563eb;
+      --primary-soft: #dbeafe;
+      --primary-dark: #1d4ed8;
+      --danger: #dc2626;
+      --success-soft: #ecfdf3;
+      --success-border: #16a34a;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      margin: 0;
+      padding: 0;
+      background: var(--bg-light);
+      color: var(--text-main);
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    body.dark {
+      background: var(--bg-dark);
+      color: #e5e7eb;
+    }
+
+    header {
+      padding: 0.9rem 1.5rem 0.6rem;
+      background: #020617;
+      color: white;
+      border-bottom: 1px solid #111827;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.3rem;
+      letter-spacing: 0.03em;
+    }
+    .header-subtitle {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin-top: 0.1rem;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+    .theme-toggle-label {
+      font-size: 0.8rem;
+      opacity: 0.9;
+    }
+    .nav-tabs {
+      margin-top: 0.75rem;
+      display: flex;
+      gap: 0.3rem;
+      flex-wrap: wrap;
+      font-size: 0.8rem;
+    }
+    .nav-tab {
+      border-radius: 999px;
+      padding: 0.25rem 0.7rem;
+      background: rgba(15,23,42,0.9);
+      border: 1px solid rgba(148,163,184,0.4);
+      color: #e5e7eb;
+      text-decoration: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .nav-tab span {
+      font-size: 0.7rem;
+      opacity: 0.8;
+      text-transform: uppercase;
+    }
+
+    main {
+      padding: 1.2rem 1.5rem 1.5rem;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    h2 {
+      margin-top: 1.2rem;
+      margin-bottom: 0.35rem;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    h2 .section-icon {
+      font-size: 1rem;
+    }
+
+    section {
+      background: var(--card-light);
+      border-radius: 0.85rem;
+      padding: 1rem 1.1rem 0.9rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.09);
+      border: 1px solid var(--border-light);
+      transition: background 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    body.dark section {
+      background: var(--card-dark);
+      border-color: var(--border-dark);
+      box-shadow: 0 0 0 1px #020617;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.4rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .section-header small {
+      color: var(--text-muted);
+    }
+    body.dark .section-header small {
+      color: #9ca3af;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      margin-bottom: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .toolbar .left,
+    .toolbar .right {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      border-radius: 0.55rem;
+      overflow: hidden;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border-light);
+      padding: 0.3rem 0.35rem;
+      text-align: center;
+    }
+    th {
+      background: #f9fafb;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    body.dark th {
+      background: #020617;
+      border-bottom-color: var(--border-dark);
+    }
+    body.dark td {
+      border-bottom-color: var(--border-dark);
+    }
+    tbody tr:nth-child(even) {
+      background: #f9fafb;
+    }
+    body.dark tbody tr:nth-child(even) {
+      background: #020617;
+    }
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 0.25rem;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="time"],
+    textarea,
+    select {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 0.24rem 0.35rem;
+      border-radius: 0.45rem;
+      border: 1px solid #d1d5db;
+      font-size: 0.8rem;
+      background: white;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    body.dark input[type="text"],
+    body.dark input[type="number"],
+    body.dark input[type="date"],
+    body.dark input[type="time"],
+    body.dark textarea,
+    body.dark select {
+      background: #020617;
+      border-color: #374151;
+      color: #e5e7eb;
+    }
+    input:focus,
+    textarea:focus,
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px rgba(37,99,235,0.35);
+    }
+    body.dark input:focus,
+    body.dark textarea:focus,
+    body.dark select:focus {
+      border-color: var(--primary-dark);
+      box-shadow: 0 0 0 1px rgba(59,130,246,0.6);
+    }
+
+    input[type="number"] {
+      max-width: 4rem;
+      text-align: right;
+    }
+    input[type="date"] {
+      min-width: 7.2rem;
+    }
+    input[type="time"] {
+      min-width: 5.3rem;
+    }
+    textarea {
+      resize: vertical;
+      min-height: 2.2rem;
+    }
+
+    .small {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    body.dark .small {
+      color: #9ca3af;
+    }
+
+    .badge-round {
+      display: inline-flex;
+      padding: 0.08rem 0.45rem;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      font-size: 0.7rem;
+      color: var(--primary-dark);
+      align-items: center;
+      gap: 0.25rem;
+    }
+    .badge-round-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--primary-dark);
+    }
+    body.dark .badge-round {
+      background: rgba(37,99,235,0.18);
+      color: #bfdbfe;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-top: 0.3rem;
+    }
+    button {
+      border-radius: 999px;
+      border: none;
+      padding: 0.36rem 0.9rem;
+      font-size: 0.8rem;
+      cursor: pointer;
+      background: var(--primary);
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      white-space: nowrap;
+      transition: background 0.15s ease, transform 0.05s ease, box-shadow 0.15s ease;
+    }
+    button.primary-ghost {
+      background: transparent;
+      border: 1px solid rgba(148,163,184,0.8);
+      color: var(--text-main);
+    }
+    body.dark button.primary-ghost {
+      color: #e5e7eb;
+      border-color: #4b5563;
+    }
+    button.secondary {
+      background: #e5e7eb;
+      color: #111827;
+    }
+    body.dark button.secondary {
+      background: #1f2937;
+      color: #e5e7eb;
+    }
+    button.small-btn {
+      padding: 0.25rem 0.6rem;
+      font-size: 0.76rem;
+    }
+    button:hover:not(:disabled) {
+      background: var(--primary-dark);
+      box-shadow: 0 1px 6px rgba(15,23,42,0.35);
+      transform: translateY(-0.5px);
+    }
+    button.secondary:hover:not(:disabled) {
+      background: #d1d5db;
+    }
+    body.dark button.secondary:hover:not(:disabled) {
+      background: #111827;
+    }
+    button.primary-ghost:hover:not(:disabled) {
+      background: rgba(15,23,42,0.06);
+    }
+    body.dark button.primary-ghost:hover:not(:disabled) {
+      background: rgba(248,250,252,0.03);
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+      box-shadow: none;
+      transform: none;
+    }
+
+    .leader-row {
+      background: #fef9c3 !important;
+    }
+    body.dark .leader-row {
+      background: #451a03 !important;
+    }
+
+    .pill {
+      border-radius: 999px;
+      border: 1px solid #d1d5db;
+      padding: 0.18rem 0.6rem;
+      font-size: 0.76rem;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #ffffff;
+    }
+    body.dark .pill {
+      border-color: #374151;
+      background: #020617;
+    }
+    select.round-filter {
+      max-width: 8.5rem;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.16rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      background: #e5e7eb;
+      color: #374151;
+    }
+    body.dark .chip {
+      background: #1f2937;
+      color: #e5e7eb;
+    }
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #16a34a;
+    }
+
+    .chip-warning {
+      background: #fef3c7;
+      color: #92400e;
+    }
+    body.dark .chip-warning {
+      background: #451a03;
+      color: #fed7aa;
+    }
+
+    footer {
+      max-width: 1200px;
+      margin: 0 auto 1rem;
+      padding: 0 1.5rem;
+      font-size: 0.72rem;
+      color: #9ca3af;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    body.dark footer {
+      color: #6b7280;
+    }
+
+    @media print {
+      header, .buttons, .toolbar, footer { display: none !important; }
+      body {
+        background: white;
+        color: black;
+      }
+      section {
+        box-shadow: none;
+        border-radius: 0;
+        padding: 0.5rem 0;
+        border: none;
+      }
+      main {
+        padding: 0.5rem 0.5rem;
+      }
+      table {
+        font-size: 0.78rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header {
+        padding-inline: 1rem;
+      }
+      main, footer {
+        padding-inline: 1rem;
+      }
+      table {
+        font-size: 0.78rem;
+      }
+      th, td {
+        padding: 0.25rem;
+      }
+      header h1 {
+        font-size: 1.05rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="header-top">
+    <div>
+      <h1>Padel Davis Cup Sulmona</h1>
+      <div class="header-subtitle">Console ufficiale di gestione torneo · 6 squadre · 15 incontri</div>
+    </div>
+    <div class="header-right">
+      <span class="theme-toggle-label">Tema</span>
+      <button id="theme-toggle" class="primary-ghost small-btn" type="button">Chiaro / Scuro</button>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <a href="#section-teams" class="nav-tab"><span>1</span>Squadre</a>
+    <a href="#section-matches" class="nav-tab"><span>2</span>Calendario</a>
+    <a href="#section-calendar" class="nav-tab"><span>3</span>Partite per data</a>
+    <a href="#section-standings" class="nav-tab"><span>4</span>Classifica</a>
+    <a href="#section-backup" class="nav-tab"><span>5</span>Backup</a>
+  </nav>
+</header>
+
+<main>
+
+  <section id="section-teams">
+    <div class="section-header">
+      <div>
+        <h2><span class="section-icon">👥</span>Squadre e giocatori</h2>
+        <small>Il <strong>primo nome</strong> di ogni squadra è il <strong>Capitano</strong> (già indicato nel testo).</small>
+      </div>
+      <div class="chip">
+        <span class="chip-dot"></span>
+        Dati salvati automaticamente
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="left">
+        <span class="chip">6 squadre · 4 giocatori ciascuna</span>
+      </div>
+      <div class="right">
+        <button id="reset-teams" class="secondary small-btn" type="button">Ripristina squadre originali</button>
+      </div>
+    </div>
+    <div class="table-wrapper">
+      <table id="teams-table">
+        <thead>
+        <tr>
+          <th>#</th>
+          <th>Nome squadra</th>
+          <th>Giocatori (Capitano + 3)</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="section-matches">
+    <div class="section-header">
+      <div>
+        <h2><span class="section-icon">📅</span>Calendario partite (per giornata)</h2>
+        <small>Partite al <strong>meglio dei 3 set</strong> come nel tennis (risultati possibili: 2–0 o 2–1).</small>
+      </div>
+      <div class="chip chip-warning">
+        <span>ℹ️</span> 3 punti alla squadra che vince il match
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="left">
+        <div class="pill">
+          <span>Filtro giornata</span>
+          <select id="round-filter" class="round-filter">
+            <option value="all">Tutte</option>
+            <option value="1">Giornata 1</option>
+            <option value="2">Giornata 2</option>
+            <option value="3">Giornata 3</option>
+            <option value="4">Giornata 4</option>
+            <option value="5">Giornata 5</option>
+          </select>
+        </div>
+      </div>
+      <div class="right buttons">
+        <button id="reset-scores" class="secondary small-btn" type="button">Azzera risultati</button>
+        <button id="full-reset" class="secondary small-btn" type="button">Reset completo torneo</button>
+        <button id="export-matches" class="primary-ghost small-btn" type="button">Esporta partite (CSV)</button>
+        <button id="print-page" class="primary-ghost small-btn" type="button">Stampa pagina</button>
+      </div>
+    </div>
+
+    <p class="small">
+      Inserisci i <strong>set vinti</strong> (0–2) per ciascuna squadra: il sistema considera valido solo un punteggio al meglio dei 3 set
+      (somma set = 2 o 3 e niente pareggi). I game sono facoltativi e servono come spareggio in classifica.
+      Tutti i dati sono salvati in locale sul dispositivo (localStorage).
+    </p>
+
+    <div class="table-wrapper">
+      <table id="matches-table">
+        <thead>
+        <tr>
+          <th>Giornata</th>
+          <th>Data</th>
+          <th>Ora</th>
+          <th>Campo / Struttura</th>
+          <th>Incontro</th>
+          <th>Coppia casa</th>
+          <th>Coppia ospiti</th>
+          <th>Set casa</th>
+          <th>Set ospiti</th>
+          <th>Game casa</th>
+          <th>Game ospiti</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="section-calendar">
+    <div class="section-header">
+      <div>
+        <h2><span class="section-icon">🕒</span>Calendario cronologico</h2>
+        <small>Vista ordinata per data e ora delle partite con data impostata.</small>
+      </div>
+      <span class="chip" id="calendar-info">Nessuna partita con data impostata</span>
+    </div>
+    <div class="toolbar">
+      <div class="left"></div>
+      <div class="right buttons">
+        <button id="print-calendar-pdf" class="primary-ghost small-btn" type="button">Esporta calendario in PDF</button>
+        <button id="print-program" class="secondary small-btn" type="button">Stampa / PDF programma completo</button>
+      </div>
+    </div>
+    <div class="table-wrapper">
+      <table id="calendar-table">
+        <thead>
+        <tr>
+          <th>Data</th>
+          <th>Ora</th>
+          <th>Campo</th>
+          <th>Incontro</th>
+          <th>Giornata</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="section-standings">
+    <div class="section-header">
+      <div>
+        <h2><span class="section-icon">🏆</span>Classifica</h2>
+        <small>Calcolata automaticamente in base ai risultati inseriti (partite al meglio dei 3 set).</small>
+      </div>
+      <div class="chip" id="games-played-info">0 partite giocate su 15</div>
+    </div>
+    <div class="toolbar">
+      <div class="left">
+        <span class="small">La prima riga è evidenziata quando c'è almeno una vittoria.</span>
+      </div>
+      <div class="right buttons">
+        <button id="export-standings" class="primary-ghost small-btn" type="button">Esporta classifica (CSV)</button>
+        <button id="print-standings-pdf" class="secondary small-btn" type="button">Esporta classifica in PDF</button>
+      </div>
+    </div>
+    <div class="table-wrapper">
+      <table id="standings-table">
+        <thead>
+        <tr>
+          <th>Pos</th>
+          <th>Squadra</th>
+          <th>G</th>
+          <th>V</th>
+          <th>P</th>
+          <th>Set +</th>
+          <th>Set -</th>
+          <th>Diff set</th>
+          <th>Game +</th>
+          <th>Game -</th>
+          <th>Diff game</th>
+          <th>Punti</th>
+        </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="section-backup">
+    <div class="section-header">
+      <div>
+        <h2><span class="section-icon">💾</span>Backup e ripristino dati</h2>
+        <small>Esporta un file di backup e importalo su un altro dispositivo o in caso di reset del browser.</small>
+      </div>
+    </div>
+    <p class="small">
+      Il backup include: squadre, giocatori, calendario, risultati e classifica. Non vengono inviati dati online:
+      tutto resta in locale sul tuo dispositivo.
+    </p>
+    <div class="buttons">
+      <button id="export-backup" type="button">Esporta backup torneo</button>
+      <button id="import-backup-btn" class="secondary" type="button">Importa backup torneo</button>
+      <input type="file" id="import-backup-input" accept="application/json" style="display:none" />
+    </div>
+    <p class="small" id="backup-status"></p>
+  </section>
+
+</main>
+
+<footer>
+  <span>Padel Davis Cup Sulmona · Gestione torneo offline</span>
+  <span>Consiglio: effettua un backup a fine giornata 🔐</span>
+</footer>
+
+<script>
+  const LS_KEY_STATE = "torneo_padel_state_v4";
+  const LS_KEY_THEME = "torneo_padel_theme_v1";
+
+  const initialTeams = [
+    {
+      id: 0,
+      name: "I SILVER",
+      players: "Mirko Mancinelli (Capitano), Roberto Federici, Fabrizio Evangelista, Mimmo Ventresca"
+    },
+    {
+      id: 1,
+      name: "SPADELLATA PELIGNA",
+      players: "Mirco Sabatini (Capitano), Andrea Liberatore, Fabrizio Giammarco, Ettore D’Alessandro"
+    },
+    {
+      id: 2,
+      name: "FINO ALLA FINE",
+      players: "Franco Fiorgentili (Capitano), Luca Celeste, Andrea Di Cesare, Paolo Scelsi"
+    },
+    {
+      id: 3,
+      name: "HAPPINESS",
+      players: "Sergio Giovannelli (Capitano), Alessio Tirotta, Jacopo Grasso, Roberto Fonte"
+    },
+    {
+      id: 4,
+      name: "DON ACHILLE",
+      players: "Emanuele Fiore (Capitano), Cristiano Fiore, Alessio Ferraro, Rino Schiavo"
+    },
+    {
+      id: 5,
+      name: "LAST MINUTES",
+      players: "Gianni Verrocchi (Capitano), Fabrizio Coletti, Enzo Giovannucci, Giorgio Falcione"
+    }
+  ];
+
+  const matches = [
+    { id: 1, round: 1, home: 0, away: 5 },
+    { id: 2, round: 1, home: 1, away: 4 },
+    { id: 3, round: 1, home: 2, away: 3 },
+    { id: 4, round: 2, home: 0, away: 4 },
+    { id: 5, round: 2, home: 5, away: 3 },
+    { id: 6, round: 2, home: 1, away: 2 },
+    { id: 7, round: 3, home: 0, away: 3 },
+    { id: 8, round: 3, home: 4, away: 2 },
+    { id: 9, round: 3, home: 5, away: 1 },
+    { id: 10, round: 4, home: 0, away: 2 },
+    { id: 11, round: 4, home: 3, away: 1 },
+    { id: 12, round: 4, home: 4, away: 5 },
+    { id: 13, round: 5, home: 0, away: 1 },
+    { id: 14, round: 5, home: 2, away: 5 },
+    { id: 15, round: 5, home: 3, away: 4 }
+  ];
+
+  let teams = JSON.parse(JSON.stringify(initialTeams));
+  let matchesData = {};
+  let currentStandings = [];
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(LS_KEY_STATE);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed.teams && Array.isArray(parsed.teams)) {
+        teams = parsed.teams;
+      }
+      if (parsed.matchesData && typeof parsed.matchesData === "object") {
+        matchesData = parsed.matchesData;
+      }
+    } catch (e) {
+      console.warn("Errore nel caricamento dello stato:", e);
+    }
+  }
+
+  function saveState() {
+    try {
+      const state = { teams, matchesData };
+      localStorage.setItem(LS_KEY_STATE, JSON.stringify(state));
+    } catch (e) {
+      console.warn("Errore nel salvataggio dello stato:", e);
+    }
+  }
+
+  function loadTheme() {
+    const saved = localStorage.getItem(LS_KEY_THEME);
+    if (!saved) return;
+    if (saved === "dark") {
+      document.body.classList.add("dark");
+    } else {
+      document.body.classList.remove("dark");
+    }
+  }
+
+  function saveTheme(theme) {
+    localStorage.setItem(LS_KEY_THEME, theme);
+  }
+
+  function buildTeamsTable() {
+    const tbody = document.querySelector("#teams-table tbody");
+    tbody.innerHTML = "";
+    teams.forEach(team => {
+      const tr = document.createElement("tr");
+      const tdIndex = document.createElement("td");
+      tdIndex.textContent = team.id + 1;
+
+      const tdName = document.createElement("td");
+      const inputName = document.createElement("input");
+      inputName.type = "text";
+      inputName.value = team.name;
+      inputName.addEventListener("input", () => {
+        team.name = inputName.value || team.name;
+        buildMatchesTable();
+        updateStandings();
+        updateCalendarView();
+        saveState();
+      });
+      tdName.appendChild(inputName);
+
+      const tdPlayers = document.createElement("td");
+      const textarea = document.createElement("textarea");
+      textarea.value = team.players;
+      textarea.addEventListener("input", () => {
+        team.players = textarea.value;
+        saveState();
+      });
+      tdPlayers.appendChild(textarea);
+
+      tr.appendChild(tdIndex);
+      tr.appendChild(tdName);
+      tr.appendChild(tdPlayers);
+      tbody.appendChild(tr);
+    });
+  }
+
+  function buildMatchesTable() {
+    const tbody = document.querySelector("#matches-table tbody");
+    tbody.innerHTML = "";
+    matches.forEach(match => {
+      const tr = document.createElement("tr");
+      tr.dataset.matchId = match.id;
+      tr.dataset.round = match.round;
+      const stored = matchesData[match.id] || {};
+
+      const tdRound = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "badge-round";
+      const dot = document.createElement("span");
+      dot.className = "badge-round-dot";
+      badge.appendChild(dot);
+      const text = document.createElement("span");
+      text.textContent = "G" + match.round;
+      badge.appendChild(text);
+      tdRound.appendChild(badge);
+
+      const tdDate = document.createElement("td");
+      const inputDate = document.createElement("input");
+      inputDate.type = "date";
+      inputDate.value = stored.date || "";
+      inputDate.addEventListener("input", () => {
+        ensureMatchData(match.id);
+        matchesData[match.id].date = inputDate.value || null;
+        saveState();
+        updateCalendarView();
+      });
+      tdDate.appendChild(inputDate);
+
+      const tdTime = document.createElement("td");
+      const inputTime = document.createElement("input");
+      inputTime.type = "time";
+      inputTime.value = stored.time || "";
+      inputTime.addEventListener("input", () => {
+        ensureMatchData(match.id);
+        matchesData[match.id].time = inputTime.value || null;
+        saveState();
+        updateCalendarView();
+      });
+      tdTime.appendChild(inputTime);
+
+      const tdVenue = document.createElement("td");
+      const inputVenue = document.createElement("input");
+      inputVenue.type = "text";
+      inputVenue.placeholder = "Campo 1, Centro Padel...";
+      inputVenue.value = stored.venue || "";
+      inputVenue.addEventListener("input", () => {
+        ensureMatchData(match.id);
+        matchesData[match.id].venue = inputVenue.value;
+        saveState();
+        updateCalendarView();
+      });
+      tdVenue.appendChild(inputVenue);
+
+      const tdVs = document.createElement("td");
+      tdVs.style.textAlign = "left";
+      tdVs.textContent = teams[match.home].name + " vs " + teams[match.away].name;
+
+      const tdHomePair = document.createElement("td");
+      const inputHomePair = document.createElement("input");
+      inputHomePair.type = "text";
+      inputHomePair.placeholder = "es. Rossi / Bianchi";
+      inputHomePair.value = stored.homePair || "";
+      inputHomePair.addEventListener("input", () => {
+        ensureMatchData(match.id);
+        matchesData[match.id].homePair = inputHomePair.value;
+        saveState();
+      });
+      tdHomePair.appendChild(inputHomePair);
+
+      const tdAwayPair = document.createElement("td");
+      const inputAwayPair = document.createElement("input");
+      inputAwayPair.type = "text";
+      inputAwayPair.placeholder = "es. Verdi / Neri";
+      inputAwayPair.value = stored.awayPair || "";
+      inputAwayPair.addEventListener("input", () => {
+        ensureMatchData(match.id);
+        matchesData[match.id].awayPair = inputAwayPair.value;
+        saveState();
+      });
+      tdAwayPair.appendChild(inputAwayPair);
+
+      const tdHomeSets = document.createElement("td");
+      const inputHomeSets = document.createElement("input");
+      inputHomeSets.type = "number";
+      inputHomeSets.min = "0";
+      inputHomeSets.max = "2";
+      inputHomeSets.step = "1";
+      inputHomeSets.value = stored.homeSets ?? "";
+      inputHomeSets.addEventListener("input", () => {
+        ensureMatchData(match.id);
+        const val = inputHomeSets.value === "" ? null : parseInt(inputHomeSets.value, 10);
+        matchesData[match.id].homeSets = val;
+        saveState();
+        updateStandings();
+      });
+      tdHomeSets.appendChild(inputHomeSets);
+
+      const tdAwaySets = document.createElement("td");
+      const inputAwaySets = document.createElement("input");
+      inputAwaySets.type = "number";
+      inputAwaySets.min = "0";
+      inputAwaySets.max = "2";
+      inputAwaySets.step = "1";
+      inputAwaySets.value = stored.awaySets ?? "";
+      inputAwaySets.addEventListener("input", () => {
+        ensureMatchData(match.id);
+        const val = inputAwaySets.value === "" ? null : parseInt(inputAwaySets.value, 10);
+        matchesData[match.id].awaySets = val;
+        saveState();
+        updateStandings();
+      });
+      tdAwaySets.appendChild(inputAwaySets);
+
+      const tdHomeGames = document.createElement("td");
+      const inputHomeGames = document.createElement("input");
+      inputHomeGames.type = "number";
+      inputHomeGames.min = "0";
+      inputHomeGames.step = "1";
+      inputHomeGames.value = stored.homeGames ?? "";
+      inputHomeGames.addEventListener("input", () => {
+        ensureMatchData(match.id);
+        matchesData[match.id].homeGames = inputHomeGames.value === "" ? null : parseInt(inputHomeGames.value, 10);
+        saveState();
+        updateStandings();
+      });
+      tdHomeGames.appendChild(inputHomeGames);
+
+      const tdAwayGames = document.createElement("td");
+      const inputAwayGames = document.createElement("input");
+      inputAwayGames.type = "number";
+      inputAwayGames.min = "0";
+      inputAwayGames.step = "1";
+      inputAwayGames.value = stored.awayGames ?? "";
+      inputAwayGames.addEventListener("input", () => {
+        ensureMatchData(match.id);
+        matchesData[match.id].awayGames = inputAwayGames.value === "" ? null : parseInt(inputAwayGames.value, 10);
+        saveState();
+        updateStandings();
+      });
+      tdAwayGames.appendChild(inputAwayGames);
+
+      tr.appendChild(tdRound);
+      tr.appendChild(tdDate);
+      tr.appendChild(tdTime);
+      tr.appendChild(tdVenue);
+      tr.appendChild(tdVs);
+      tr.appendChild(tdHomePair);
+      tr.appendChild(tdAwayPair);
+      tr.appendChild(tdHomeSets);
+      tr.appendChild(tdAwaySets);
+      tr.appendChild(tdHomeGames);
+      tr.appendChild(tdAwayGames);
+      tbody.appendChild(tr);
+    });
+    applyRoundFilter();
+  }
+
+  function ensureMatchData(matchId) {
+    if (!matchesData[matchId]) {
+      matchesData[matchId] = {
+        date: null,
+        time: null,
+        venue: "",
+        homePair: "",
+        awayPair: "",
+        homeSets: null,
+        awaySets: null,
+        homeGames: null,
+        awayGames: null
+      };
+    }
+  }
+
+  function updateStandings() {
+    const stats = {};
+    teams.forEach(team => {
+      stats[team.id] = {
+        teamId: team.id,
+        gamesPlayed: 0,
+        wins: 0,
+        losses: 0,
+        setsFor: 0,
+        setsAgainst: 0,
+        gamesFor: 0,
+        gamesAgainst: 0,
+        points: 0
+      };
+    });
+
+    let playedMatches = 0;
+    matches.forEach(match => {
+      const data = matchesData[match.id];
+      if (!data) return;
+      const homeSets = parseInt(data.homeSets, 10);
+      const awaySets = parseInt(data.awaySets, 10);
+      const homeGames = parseInt(data.homeGames, 10);
+      const awayGames = parseInt(data.awayGames, 10);
+
+      if (Number.isNaN(homeSets) || Number.isNaN(awaySets)) return;
+      if (homeSets === awaySets) return;
+
+      if (homeSets < 0 || awaySets < 0 || homeSets > 2 || awaySets > 2) return;
+      const totalSets = homeSets + awaySets;
+      if (totalSets < 2 || totalSets > 3) return;
+
+      playedMatches++;
+      const homeId = match.home;
+      const awayId = match.away;
+      const homeStat = stats[homeId];
+      const awayStat = stats[awayId];
+
+      homeStat.gamesPlayed++;
+      awayStat.gamesPlayed++;
+
+      homeStat.setsFor += homeSets;
+      homeStat.setsAgainst += awaySets;
+      awayStat.setsFor += awaySets;
+      awayStat.setsAgainst += homeSets;
+
+      if (!Number.isNaN(homeGames)) {
+        homeStat.gamesFor += homeGames;
+        awayStat.gamesAgainst += homeGames;
+      }
+      if (!Number.isNaN(awayGames)) {
+        awayStat.gamesFor += awayGames;
+        homeStat.gamesAgainst += awayGames;
+      }
+
+      if (homeSets > awaySets) {
+        homeStat.wins++;
+        awayStat.losses++;
+        homeStat.points += 3;
+      } else {
+        awayStat.wins++;
+        homeStat.losses++;
+        awayStat.points += 3;
+      }
+    });
+
+    const standingsArray = Object.values(stats).sort((a, b) => {
+      if (b.points !== a.points) return b.points - a.points;
+      const aSetDiff = a.setsFor - a.setsAgainst;
+      const bSetDiff = b.setsFor - b.setsAgainst;
+      if (bSetDiff !== aSetDiff) return bSetDiff - aSetDiff;
+      const aGameDiff = a.gamesFor - a.gamesAgainst;
+      const bGameDiff = b.gamesFor - b.gamesAgainst;
+      if (bGameDiff !== aGameDiff) return bGameDiff - aGameDiff;
+      return teams[a.teamId].name.localeCompare(teams[b.teamId].name);
+    });
+
+    currentStandings = standingsArray;
+    const infoChip = document.getElementById("games-played-info");
+    if (infoChip) {
+      infoChip.textContent = playedMatches + " partite giocate su " + matches.length;
+    }
+
+    const tbody = document.querySelector("#standings-table tbody");
+    tbody.innerHTML = "";
+    standingsArray.forEach((st, index) => {
+      const tr = document.createElement("tr");
+      if (index === 0 && st.points > 0) tr.classList.add("leader-row");
+      const setDiff = st.setsFor - st.setsAgainst;
+      const gameDiff = st.gamesFor - st.gamesAgainst;
+      const cells = [
+        index + 1,
+        teams[st.teamId].name,
+        st.gamesPlayed,
+        st.wins,
+        st.losses,
+        st.setsFor,
+        st.setsAgainst,
+        setDiff,
+        st.gamesFor,
+        st.gamesAgainst,
+        gameDiff,
+        st.points
+      ];
+      cells.forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  function updateCalendarView() {
+    const rows = [];
+    matches.forEach(match => {
+      const data = matchesData[match.id];
+      if (!data || !data.date) return;
+      const dateStr = data.date;
+      const timeStr = data.time || "00:00";
+      const dtKey = dateStr + "T" + timeStr;
+      rows.push({
+        matchId: match.id,
+        round: match.round,
+        date: dateStr,
+        time: data.time || "",
+        venue: data.venue || "",
+        homeName: teams[match.home].name,
+        awayName: teams[match.away].name,
+        sortKey: dtKey
+      });
+    });
+
+    rows.sort((a, b) => a.sortKey.localeCompare(b.sortKey));
+    const tbody = document.querySelector("#calendar-table tbody");
+    tbody.innerHTML = "";
+    rows.forEach(r => {
+      const tr = document.createElement("tr");
+      const tdDate = document.createElement("td");
+      tdDate.textContent = r.date;
+      const tdTime = document.createElement("td");
+      tdTime.textContent = r.time;
+      const tdVenue = document.createElement("td");
+      tdVenue.textContent = r.venue;
+      const tdMatch = document.createElement("td");
+      tdMatch.textContent = r.homeName + " vs " + r.awayName;
+      const tdRound = document.createElement("td");
+      tdRound.textContent = "Giornata " + r.round;
+      tr.appendChild(tdDate);
+      tr.appendChild(tdTime);
+      tr.appendChild(tdVenue);
+      tr.appendChild(tdMatch);
+      tr.appendChild(tdRound);
+      tbody.appendChild(tr);
+    });
+
+    const info = document.getElementById("calendar-info");
+    if (info) {
+      info.textContent = rows.length
+        ? rows.length + " partite con data impostata"
+        : "Nessuna partita con data impostata";
+    }
+  }
+
+  function applyRoundFilter() {
+    const select = document.getElementById("round-filter");
+    const value = select ? select.value : "all";
+    const rows = document.querySelectorAll("#matches-table tbody tr");
+    rows.forEach(row => {
+      const round = row.dataset.round;
+      row.style.display = (value === "all" || value === round) ? "" : "none";
+    });
+  }
+
+  function resetScores() {
+    if (!confirm("Vuoi azzerare solo i risultati (set, game, coppie, date, campi)? Le squadre resteranno invariate.")) return;
+    matchesData = {};
+    buildMatchesTable();
+    saveState();
+    updateStandings();
+    updateCalendarView();
+  }
+
+  function fullReset() {
+    if (!confirm("Vuoi davvero azzerare completamente torneo, squadre e risultati?")) return;
+    teams = JSON.parse(JSON.stringify(initialTeams));
+    matchesData = {};
+    saveState();
+    buildTeamsTable();
+    buildMatchesTable();
+    updateStandings();
+    updateCalendarView();
+  }
+
+  function resetTeams() {
+    if (!confirm("Vuoi ripristinare le squadre originali (con capitani)? I risultati resteranno invariati.")) return;
+    teams = JSON.parse(JSON.stringify(initialTeams));
+    saveState();
+    buildTeamsTable();
+    buildMatchesTable();
+    updateStandings();
+    updateCalendarView();
+  }
+
+  function downloadFile(filename, content, type = "text/plain;charset=utf-8") {
+    const blob = new Blob([content], { type });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function exportMatchesCSV() {
+    const sep = ";";
+    const header = [
+      "Giornata","Data","Ora","Campo/Struttura","Incontro",
+      "Coppia casa","Coppia ospiti","Set casa","Set ospiti","Game casa","Game ospiti"
+    ].join(sep);
+    const rows = matches.map(match => {
+      const data = matchesData[match.id] || {};
+      const homeName = teams[match.home].name;
+      const awayName = teams[match.away].name;
+      const vs = homeName + " vs " + awayName;
+      const vals = [
+        match.round,
+        data.date || "",
+        data.time || "",
+        (data.venue || "").replace(/;/g, ","),
+        vs,
+        (data.homePair || "").replace(/;/g, ","),
+        (data.awayPair || "").replace(/;/g, ","),
+        data.homeSets != null ? data.homeSets : "",
+        data.awaySets != null ? data.awaySets : "",
+        data.homeGames != null ? data.homeGames : "",
+        data.awayGames != null ? data.awayGames : ""
+      ];
+      return vals.join(sep);
+    });
+    const csv = [header].concat(rows).join("\n");
+    downloadFile("padel_davis_cup_sulmona_partite.csv", csv, "text/csv;charset=utf-8;");
+  }
+
+  function exportStandingsCSV() {
+    updateStandings();
+    const sep = ";";
+    const header = [
+      "Posizione","Squadra","Giocate","Vinte","Perse",
+      "Set +","Set -","Diff set","Game +","Game -","Diff game","Punti"
+    ].join(sep);
+    const rows = currentStandings.map((st, index) => {
+      const setDiff = st.setsFor - st.setsAgainst;
+      const gameDiff = st.gamesFor - st.gamesAgainst;
+      const vals = [
+        index + 1,
+        teams[st.teamId].name,
+        st.gamesPlayed,
+        st.wins,
+        st.losses,
+        st.setsFor,
+        st.setsAgainst,
+        setDiff,
+        st.gamesFor,
+        st.gamesAgainst,
+        gameDiff,
+        st.points
+      ];
+      return vals.join(sep);
+    });
+    const csv = [header].concat(rows).join("\n");
+    downloadFile("padel_davis_cup_sulmona_classifica.csv", csv, "text/csv;charset=utf-8;");
+  }
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  function openPrintableProgram() {
+    updateCalendarView();
+    const calendarTable = document.getElementById("calendar-table");
+    const clone = calendarTable.cloneNode(true);
+    const w = window.open("", "_blank");
+    if (!w) return;
+    const doc = w.document;
+    doc.open();
+    doc.write("<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Programma Padel Davis Cup Sulmona</title>");
+    doc.write("<style>body{font-family:system-ui,Arial,sans-serif;margin:1rem;} h1{font-size:1.3rem;margin-bottom:0.5rem;} table{width:100%;border-collapse:collapse;font-size:0.85rem;} th,td{border:1px solid #ddd;padding:0.3rem;text-align:center;} th{background:#f3f4f6;font-weight:600;} .small{font-size:0.75rem;color:#555;margin-bottom:0.5rem;} tbody tr:nth-child(even){background:#f9fafb;} </style>");
+    doc.write("</head><body>");
+    doc.write("<h1>Programma partite - Padel Davis Cup Sulmona</h1>");
+    doc.write("<p class='small'>Usa Stampa &gt; Salva come PDF per esportare il programma.</p>");
+    doc.write("<h2>Squadre</h2>");
+    doc.write("<table><thead><tr><th>#</th><th>Squadra</th><th>Giocatori</th></tr></thead><tbody>");
+    teams.forEach(t => {
+      doc.write("<tr><td>"+(t.id+1)+"</td><td>"+escapeHtml(t.name)+"</td><td>"+escapeHtml(t.players)+"</td></tr>");
+    });
+    doc.write("</tbody></table>");
+    doc.write("<h2>Calendario cronologico</h2>");
+    doc.write(clone.outerHTML);
+    doc.write("</body></html>");
+    doc.close();
+    w.focus();
+    w.print();
+  }
+
+  function openPrintableCalendarOnly() {
+    updateCalendarView();
+    const calendarTable = document.getElementById("calendar-table");
+    const clone = calendarTable.cloneNode(true);
+    const w = window.open("", "_blank");
+    if (!w) return;
+    const doc = w.document;
+    doc.open();
+    doc.write("<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Calendario Padel Davis Cup Sulmona</title>");
+    doc.write("<style>body{font-family:system-ui,Arial,sans-serif;margin:1rem;} h1{font-size:1.3rem;margin-bottom:0.5rem;} table{width:100%;border-collapse:collapse;font-size:0.85rem;} th,td{border:1px solid #ddd;padding:0.3rem;text-align:center;} th{background:#f3f4f6;font-weight:600;} .small{font-size:0.75rem;color:#555;margin-bottom:0.5rem;} tbody tr:nth-child(even){background:#f9fafb;} </style>");
+    doc.write("</head><body>");
+    doc.write("<h1>Calendario partite - Padel Davis Cup Sulmona</h1>");
+    doc.write("<p class='small'>Usa Stampa &gt; Salva come PDF per esportare il calendario.</p>");
+    doc.write(clone.outerHTML);
+    doc.write("</body></html>");
+    doc.close();
+    w.focus();
+    w.print();
+  }
+
+  function openPrintableStandings() {
+    updateStandings();
+    const standingsTable = document.getElementById("standings-table");
+    const clone = standingsTable.cloneNode(true);
+    const w = window.open("", "_blank");
+    if (!w) return;
+    const doc = w.document;
+    doc.open();
+    doc.write("<!DOCTYPE html><html><head><meta charset='UTF-8'><title>Classifica Padel Davis Cup Sulmona</title>");
+    doc.write("<style>body{font-family:system-ui,Arial,sans-serif;margin:1rem;} h1{font-size:1.3rem;margin-bottom:0.5rem;} table{width:100%;border-collapse:collapse;font-size:0.85rem;} th,td{border:1px solid #ddd;padding:0.3rem;text-align:center;} th{background:#f3f4f6;font-weight:600;} .small{font-size:0.75rem;color:#555;margin-bottom:0.5rem;} tbody tr:nth-child(even){background:#f9fafb;} </style>");
+    doc.write("</head><body>");
+    doc.write("<h1>Classifica - Padel Davis Cup Sulmona</h1>");
+    doc.write("<p class='small'>Usa Stampa &gt; Salva come PDF per esportare la classifica.</p>");
+    doc.write(clone.outerHTML);
+    doc.write("</body></html>");
+    doc.close();
+    w.focus();
+    w.print();
+  }
+
+  function exportBackup() {
+    const state = {
+      version: 2,
+      timestamp: new Date().toISOString(),
+      teams,
+      matchesData
+    };
+    const json = JSON.stringify(state, null, 2);
+    downloadFile("padel_davis_cup_sulmona_backup.json", json, "application/json;charset=utf-8;");
+    const status = document.getElementById("backup-status");
+    if (status) {
+      status.textContent = "Backup esportato correttamente.";
+    }
+  }
+
+  function importBackup(file) {
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      try {
+        const content = e.target.result;
+        const parsed = JSON.parse(content);
+        if (!parsed || !parsed.teams || !parsed.matchesData) {
+          alert("File di backup non valido.");
+          return;
+        }
+        teams = parsed.teams;
+        matchesData = parsed.matchesData;
+        saveState();
+        buildTeamsTable();
+        buildMatchesTable();
+        updateStandings();
+        updateCalendarView();
+        const status = document.getElementById("backup-status");
+        if (status) {
+          status.textContent = "Backup importato con successo.";
+        }
+      } catch (err) {
+        console.error(err);
+        alert("Errore nella lettura del file di backup.");
+      }
+    };
+    reader.readAsText(file, "utf-8");
+  }
+
+  function toggleTheme() {
+    const isDark = document.body.classList.toggle("dark");
+    saveTheme(isDark ? "dark" : "light");
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    loadTheme();
+    loadState();
+    buildTeamsTable();
+    buildMatchesTable();
+    updateStandings();
+    updateCalendarView();
+
+    const roundFilter = document.getElementById("round-filter");
+    if (roundFilter) roundFilter.addEventListener("change", applyRoundFilter);
+
+    document.getElementById("reset-scores").addEventListener("click", resetScores);
+    document.getElementById("full-reset").addEventListener("click", fullReset);
+    document.getElementById("reset-teams").addEventListener("click", resetTeams);
+    document.getElementById("export-matches").addEventListener("click", exportMatchesCSV);
+    document.getElementById("export-standings").addEventListener("click", exportStandingsCSV);
+    document.getElementById("print-page").addEventListener("click", () => window.print());
+    document.getElementById("print-program").addEventListener("click", openPrintableProgram);
+    document.getElementById("print-calendar-pdf").addEventListener("click", openPrintableCalendarOnly);
+    document.getElementById("print-standings-pdf").addEventListener("click", openPrintableStandings);
+    document.getElementById("theme-toggle").addEventListener("click", toggleTheme);
+
+    const exportBackupBtn = document.getElementById("export-backup");
+    const importBackupBtn = document.getElementById("import-backup-btn");
+    const importBackupInput = document.getElementById("import-backup-input");
+    const backupStatus = document.getElementById("backup-status");
+
+    if (exportBackupBtn) {
+      exportBackupBtn.addEventListener("click", exportBackup);
+    }
+    if (importBackupBtn && importBackupInput) {
+      importBackupBtn.addEventListener("click", () => {
+        backupStatus.textContent = "";
+        importBackupInput.value = "";
+        importBackupInput.click();
+      });
+      importBackupInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          importBackup(file);
+        }
+      });
+    }
+  });
+</script>
+</body>
+</html>
